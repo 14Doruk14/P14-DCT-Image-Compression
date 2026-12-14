@@ -25,23 +25,11 @@ fprintf('Okunan Header: Orijinal Boyut %dx%d, Optimum Q = %.1f\n', original_rows
 fprintf('Ters RLE ile sıfır serileri genişletiliyor...\n');
 decoded_seq = [];
 i = 1;
-
-
-
-
-
-
-
-
-
-
-
 while i <= length(encoded_stream)
     if encoded_stream(i) == 0
         % Eğer 0 gördüysek, bir sonraki sayı sıfırların adedidir
         zero_count = encoded_stream(i+1);
-        decode
-           d_seq = [decoded_seq, zeros(1, zero_count)];
+        decoded_seq = [decoded_seq, zeros(1, zero_count)];
         i = i + 2; % İki adım atla (0 ve adedini geç)
     else
         % Sıfır değilse sayıyı doğrudan diziye ekle

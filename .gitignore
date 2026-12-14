@@ -4,3 +4,5 @@
 # Generated compressed files (re-created by run_all / the GUI)
 *.bin
 test_kirpik.png
+outputs/*.avi
+outputs/*.p14v
