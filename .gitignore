@@ -1,8 +1,18 @@
 # MATLAB autosave
 *.asv
 
-# Generated compressed files (re-created by run_all / the GUI)
+# Generated streams (re-created by the run_* scripts and the GUI)
 *.bin
-test_kirpik.png
-outputs/*.avi
-outputs/*.p14v
+*.p14h
+# ...except the default baseline streams the GUI shows at start-up
+!outputs/default/bins/*.bin
+
+# GUI exports per image (re-created on every run)
+outputs/*/
+!outputs/default/
+!outputs/channel/
+!outputs/huffman/
+!outputs/huffman_channel/
+
+# Local backups of the original group files
+_yedek_*/

@@ -1,24 +1,34 @@
-function [Y_dct, Cb_dct, Cr_dct] = apply_2d_dct(Y, Cb_sub, Cr_sub)
-% 8x8 DCT dönüşümünü uygulayacak fonksiyon (block processing için)
-dct_func = @(block_struct) dct2(block_struct.data);
+function [Y_dct, Cb_dct, Cr_dct] = apply_2d_dct(Y, Cb_sub, Cr_sub, show_plot)
+% APPLY_2D_DCT Applies manual 8x8 2D-DCT (my_dct2, no built-in dct2) to Y, Cb, Cr
+if nargin < 4
+    show_plot = true;
+end
 
-% Y, Cb ve Cr kanallarını örtüşmeyen 8x8 bloklara ayır ve 2D-DCT uygula
-Y_dct = blockproc(Y, [8 8], dct_func);
-Cb_dct = blockproc(Cb_sub, [8 8], dct_func);
-Cr_dct = blockproc(Cr_sub, [8 8], dct_func);
+Y_dct  = block_dct(Y);
+Cb_dct = block_dct(Cb_sub);
+Cr_dct = block_dct(Cr_sub);
 
-% --- GÖZLEM VE TEST BLOĞU ---
-% DCT'nin enerjiyi nasıl sol üst köşede (düşük frekanslar) topladığını görmek için
-figure('Name', 'Stage 1: 8x8 2D-DCT Transformation', 'NumberTitle', 'off');
+if show_plot
+    figure('Name', 'Stage 1: 8x8 2D-DCT Transformation (Manual)', 'NumberTitle', 'off');
 
-subplot(1,2,1);
-imshow(Y(1:64, 1:64)); % Y kanalından 64x64'lük bir kesit (8 adet 8x8 blok)
-title('Uzamsal Alan (Pikseller)');
+    subplot(1,2,1);
+    imshow(Y(1:64, 1:64));
+    title('Spatial Domain (Pixels)');
 
-subplot(1,2,2);
-% DCT katsayılarının logaritmik dönüşümü (görselleştirmeyi kolaylaştırmak için)
-imshow(log(abs(Y_dct(1:64, 1:64)) + 1), []);
-title('Frekans Alanı (DCT Katsayıları)');
-colormap(gca, jet);
-colorbar;
+    subplot(1,2,2);
+    imshow(log(abs(Y_dct(1:64, 1:64)) + 1), []);
+    title('Frequency Domain (Manual 2D-DCT)');
+    colormap(gca, jet);
+    colorbar;
+end
+end
+
+function out = block_dct(channel)
+[h, w] = size(channel);
+out = zeros(h, w);
+for r = 1:8:h
+    for c = 1:8:w
+        out(r:r+7, c:c+7) = my_dct2(channel(r:r+7, c:c+7));
+    end
+end
 end

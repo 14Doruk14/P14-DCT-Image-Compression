@@ -1,27 +1,23 @@
 function export_payload(bitstream, filename)
-% 10. İletim: Bitstream'i fiziksel bir .bin dosyasına yaz (Simüle edilmiş kanal için)
+% EXPORT_PAYLOAD Writes the compact 8x8 block packetized byte stream (.bin) to disk
+
+if ~isa(bitstream, 'uint8')
+    if any(~isfinite(bitstream)) || any(bitstream < 0) || any(bitstream > 255) || any(bitstream ~= floor(bitstream))
+        error('export_payload: Bitstream must contain valid byte values in [0, 255].');
+    end
+    bitstream = uint8(bitstream);
+end
+
 fileID = fopen(filename, 'w');
 if fileID == -1
-    error('Dosya oluşturulamadı. İzinleri kontrol edin.');
+    error('Could not create file: %s. Please check permissions.', filename);
 end
 
-% Bitstream'deki her değer tam sayı (kuantize katsayılar, sıfır adetleri,
-% header'da Q*2). Bu yüzden 8 baytlık double yerine 2 baytlık int16 yeterli:
-% dosya 4 kat küçülür, hiçbir bilgi kaybolmaz.
-% Güvenlik kontrolü: int16'ya sığmayan ya da ondalıklı değer varsa
-% sessizce bozmak yerine hata ver.
-if any(bitstream ~= round(bitstream))
-    fclose(fileID);
-    error('Bitstream''de ondalıklı değer var, int16 ile yazılamaz.');
-end
-if max(abs(bitstream)) > 32767
-    fclose(fileID);
-    error('Bitstream''de int16 aralığını aşan değer var (en büyük: %g).', max(abs(bitstream)));
-end
-
-fwrite(fileID, bitstream, 'int16');
+fwrite(fileID, bitstream, 'uint8');
 fclose(fileID);
 
-fprintf('--- Aşama 1 Tamamlandı ---\n');
-fprintf('Payload başarıyla fiziksel kanala aktarıldı: %s\n', filename);
+finfo = dir(filename);
+fprintf('--- Stage 1 & 2 Completed ---\n');
+fprintf('Compact 8x8 block packet stream exported: %s (%d bytes / %.2f KB)\n', ...
+    filename, finfo.bytes, finfo.bytes / 1024);
 end
